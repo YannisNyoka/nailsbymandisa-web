@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { apiClient } from '../../lib/apiClient.js';
 import { Badge, Button, Table, useToast } from '../../design-system';
 import './AdminPages.css';
@@ -7,10 +8,15 @@ export function AdminEnquiriesPage() {
   const { showToast } = useToast();
   const [data, setData] = useState(null);
   const [markingId, setMarkingId] = useState(null);
+  // Keeps the sidebar's Enquiries badge (AdminLayout) in step — e.g. it drops as soon as
+  // an enquiry is marked read, without waiting for the next navigation.
+  const { setUnreadEnquiriesCount } = useOutletContext() ?? {};
 
   const load = useCallback(async () => {
-    setData(await apiClient.get('/contact'));
-  }, []);
+    const result = await apiClient.get('/contact');
+    setData(result);
+    setUnreadEnquiriesCount?.(result.unreadCount ?? 0);
+  }, [setUnreadEnquiriesCount]);
 
   useEffect(() => {
     load().catch((err) => showToast(err.message || 'Could not load enquiries.', { variant: 'error' }));

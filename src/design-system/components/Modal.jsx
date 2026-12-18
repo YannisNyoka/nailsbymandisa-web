@@ -1,5 +1,6 @@
 import { useEffect, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 import './Modal.css';
 
 const FOCUSABLE_SELECTOR =
@@ -74,7 +75,7 @@ export function Modal({ isOpen, onClose, title, children, footer, maxWidth }) {
             {title}
           </h2>
           <button className="ds-modal__close" aria-label="Close dialog" onClick={onClose}>
-            &times;
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
         <div className="ds-modal__body">{children}</div>

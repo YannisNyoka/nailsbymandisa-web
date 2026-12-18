@@ -3,6 +3,7 @@ import { apiClient } from '../../lib/apiClient.js';
 import { uploadImageFile, uploadVideoFile } from '../../lib/uploadImage.js';
 import { optimizedImageUrl, optimizedVideoUrl } from '../../lib/cloudinaryUrl.js';
 import { Button, FormField, useToast } from '../../design-system';
+import { ArrowUp, ArrowDown } from 'lucide-react';
 import './AdminPages.css';
 
 const MONTH_LABEL_FORMATTER = new Intl.DateTimeFormat('en-ZA', { month: 'long', year: 'numeric' });
@@ -217,8 +218,8 @@ export function AdminHomepagePage() {
               <span>#{index + 1} · {item.type}</span>
             </div>
             <div className="admin-homepage__slide-actions">
-              <Button variant="secondary" size="sm" disabled={persisting || index === 0} onClick={() => handleMove(index, -1)}>↑</Button>
-              <Button variant="secondary" size="sm" disabled={persisting || index === items.length - 1} onClick={() => handleMove(index, 1)}>↓</Button>
+              <Button variant="secondary" size="sm" disabled={persisting || index === 0} onClick={() => handleMove(index, -1)} aria-label="Move up" title="Move up"><ArrowUp size={14} aria-hidden="true" /></Button>
+              <Button variant="secondary" size="sm" disabled={persisting || index === items.length - 1} onClick={() => handleMove(index, 1)} aria-label="Move down" title="Move down"><ArrowDown size={14} aria-hidden="true" /></Button>
               <Button
                 variant="danger"
                 size="sm"

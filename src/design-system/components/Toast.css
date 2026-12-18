@@ -33,7 +33,8 @@
   border: none;
   cursor: pointer;
   color: inherit;
-  font-size: var(--text-lg);
+  display: flex;
+  align-items: center;
   line-height: 1;
   margin-left: auto;
 }

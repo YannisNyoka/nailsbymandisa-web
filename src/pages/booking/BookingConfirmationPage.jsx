@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { apiClient } from '../../lib/apiClient.js';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import { Button } from '../../design-system';
+import { CalendarPlus, CalendarDays, Download, Printer, Check } from 'lucide-react';
 import './BookingConfirmationPage.css';
 
 const POLL_ATTEMPTS = 5;
@@ -87,15 +88,15 @@ function AddToCalendarButton({ date, startTime, endTime, title, description, loc
   return (
     <div ref={dropRef} className="payment-receipt__calendar">
       <Button type="button" variant="secondary" disabled={disabled} onClick={() => setOpen((o) => !o)}>
-        📅 Add to calendar
+        <CalendarPlus size={16} aria-hidden="true" /> Add to calendar
       </Button>
       {open && (
         <div className="payment-receipt__calendar-menu">
           <button type="button" onClick={() => { openGoogleCalendar(calArgs); setOpen(false); }}>
-            🗓️ Google Calendar
+            <CalendarDays size={16} aria-hidden="true" /> Google Calendar
           </button>
           <button type="button" onClick={() => { downloadICS(calArgs); setOpen(false); }}>
-            📲 Apple / Outlook
+            <Download size={16} aria-hidden="true" /> Apple / Outlook (.ics)
           </button>
         </div>
       )}
@@ -142,7 +143,7 @@ function PaymentReceipt({ appointment, services, staff, payment, settings }) {
   return (
     <div className="payment-receipt">
       <div className="payment-receipt__success-ring">
-        <span>&#10003;</span>
+        <Check size={34} aria-hidden="true" />
       </div>
       <h1 className="payment-receipt__heading">Payment successful!</h1>
       <p className="payment-receipt__subheading">
@@ -193,23 +194,23 @@ function PaymentReceipt({ appointment, services, staff, payment, settings }) {
           </div>
           <div className="payment-receipt__pricing-row">
             <span>Deposit charged</span>
-            <span className="payment-receipt__paid">{formatCents(amountChargedCents)} &#10003;</span>
+            <span className="payment-receipt__paid">{formatCents(amountChargedCents)} <Check size={14} aria-hidden="true" /></span>
           </div>
           {payment?.discountCode && payment.discountValueCents > 0 && (
             <div className="payment-receipt__pricing-row payment-receipt__pricing-row--discount">
-              <span>🎟️ Discount ({payment.discountCode})</span>
+              <span>Discount ({payment.discountCode})</span>
               <span>&minus;{formatCents(payment.discountValueCents)}</span>
             </div>
           )}
           {payment?.pointsRedeemed > 0 && (
             <div className="payment-receipt__pricing-row payment-receipt__pricing-row--discount">
-              <span>⭐ Loyalty points ({payment.pointsRedeemed} pts)</span>
+              <span>Loyalty points ({payment.pointsRedeemed} pts)</span>
               <span>&minus;{formatCents(payment.redemptionValueCents)}</span>
             </div>
           )}
           {payment?.giftCardCode && payment.giftCardValueCents > 0 && (
             <div className="payment-receipt__pricing-row payment-receipt__pricing-row--discount">
-              <span>🎁 Gift card ({payment.giftCardCode})</span>
+              <span>Gift card ({payment.giftCardCode})</span>
               <span>&minus;{formatCents(payment.giftCardValueCents)}</span>
             </div>
           )}
@@ -233,7 +234,7 @@ function PaymentReceipt({ appointment, services, staff, payment, settings }) {
           location={location}
         />
         <Button type="button" variant="secondary" onClick={() => window.print()}>
-          🖨️ Print receipt
+          <Printer size={16} aria-hidden="true" /> Print receipt
         </Button>
         <Link to="/account/bookings">
           <Button variant="ghost">View my bookings</Button>

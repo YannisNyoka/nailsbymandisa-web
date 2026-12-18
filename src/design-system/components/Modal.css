@@ -33,9 +33,10 @@
 }
 
 .ds-modal__close {
+  display: flex;
+  align-items: center;
   background: none;
   border: none;
-  font-size: var(--text-xl);
   line-height: 1;
   cursor: pointer;
   color: var(--color-text-muted);

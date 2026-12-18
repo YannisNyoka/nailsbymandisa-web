@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import './Toast.css';
 
 const ToastContext = createContext(null);
@@ -40,7 +41,7 @@ export function ToastProvider({ children }) {
           <div key={t.id} className={`ds-toast ds-toast--${t.variant}`} role="status">
             <span>{t.message}</span>
             <button className="ds-toast__dismiss" aria-label="Dismiss notification" onClick={() => dismiss(t.id)}>
-              &times;
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
         ))}

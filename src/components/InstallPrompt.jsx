@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../design-system';
+import { X } from 'lucide-react';
 import './InstallPrompt.css';
 
 const DISMISSED_KEY = 'nbm-install-prompt-dismissed';
@@ -71,7 +72,7 @@ export function InstallPrompt() {
         </span>
       )}
       <button type="button" className="install-prompt__dismiss" onClick={dismiss} aria-label="Dismiss install prompt">
-        &times;
+        <X size={18} aria-hidden="true" />
       </button>
     </div>
   );

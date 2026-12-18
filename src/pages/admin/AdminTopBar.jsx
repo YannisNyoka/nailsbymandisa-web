@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Menu, X, CircleAlert } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import './AdminLayout.css';
 
@@ -18,7 +19,7 @@ export function AdminTopBar({ title, unpaidCount = 0, count = null, navOpen = fa
           aria-expanded={navOpen}
           onClick={onToggleNav}
         >
-          <span aria-hidden="true">☰</span>
+          {navOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         </button>
         <div>
           <h1 className="admin-top-bar__title">
@@ -31,7 +32,7 @@ export function AdminTopBar({ title, unpaidCount = 0, count = null, navOpen = fa
       <div className="admin-top-bar__right">
         {unpaidCount > 0 && (
           <Link to="/admin/appointments?status=pending_payment" className="admin-top-bar__unpaid-badge">
-            ⚠️ {unpaidCount} Unpaid
+            <CircleAlert size={16} aria-hidden="true" /> {unpaidCount} Unpaid
           </Link>
         )}
         {user && (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiClient } from '../../lib/apiClient.js';
 import { Button, ConfirmDialog, useToast } from '../../design-system';
+import { TriangleAlert, Trash2 } from 'lucide-react';
 import './AdminPages.css';
 
 const UNPAID_PAGE_SIZE = 50;
@@ -76,7 +77,7 @@ export function UnpaidAppointmentsBanner({ onChange }) {
   return (
     <div className="unpaid-banner">
       <div className="unpaid-banner__header">
-        <span className="unpaid-banner__icon" aria-hidden="true">⚠️</span>
+        <TriangleAlert className="unpaid-banner__icon" size={22} aria-hidden="true" />
         <div className="unpaid-banner__text">
           <h2 className="unpaid-banner__title">Unpaid Appointments — Admin Review Required</h2>
           <p className="unpaid-banner__subtitle">These bookings were started but payment was never completed.</p>
@@ -114,7 +115,7 @@ export function UnpaidAppointmentsBanner({ onChange }) {
                       Cancel
                     </Button>
                     <Button variant="danger" size="sm" onClick={() => setDeleteTarget(a)}>
-                      🗑 Delete
+                      <Trash2 size={14} aria-hidden="true" /> Delete
                     </Button>
                   </div>
                 </td>

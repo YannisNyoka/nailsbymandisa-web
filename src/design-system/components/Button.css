@@ -13,6 +13,13 @@
   white-space: nowrap;
 }
 
+.ds-button > span:not(.ds-button__spinner) {
+  /* Lines up a leading/trailing line icon with the button text. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
 .ds-button:disabled {
   cursor: not-allowed;
   opacity: 0.6;

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiClient } from '../../lib/apiClient.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button, SimpleLineChart, SimpleBarChart, PeriodBarChart, RankedBarList, Table, useToast } from '../../design-system';
+import { Banknote, CalendarCheck, Users, CircleCheck, Award, RefreshCw, TrendingUp, TrendingDown } from 'lucide-react';
 import './AdminAnalyticsPage.css';
 
 function formatCents(cents) {
@@ -51,20 +52,21 @@ function formatPeriodLabel(unit, dateStr) {
   return String(y);
 }
 
-function GrowthStatCard({ icon, label, metric, formatValue, noun }) {
+function GrowthStatCard({ icon: Icon, label, metric, formatValue, noun }) {
   const { current, sameStretchLastPeriod, fullLastPeriod, growthPct } = metric;
   return (
     <div className="growth-stat-card">
       <div className="growth-stat-card__top">
         <span className="growth-stat-card__label">{label}</span>
-        <span className="growth-stat-card__icon" aria-hidden="true">{icon}</span>
+        <Icon className="growth-stat-card__icon" size={18} aria-hidden="true" />
       </div>
       <div className="growth-stat-card__value">{formatValue(current)}</div>
       {growthPct === null ? (
         <p className="growth-stat-card__no-data">No last {noun} data</p>
       ) : (
         <p className={`growth-stat-card__growth growth-stat-card__growth--${growthPct >= 0 ? 'up' : 'down'}`}>
-          {growthPct >= 0 ? '▲' : '▼'} {Math.abs(growthPct)}%
+          {growthPct >= 0 ? <TrendingUp size={14} aria-hidden="true" /> : <TrendingDown size={14} aria-hidden="true" />}{' '}
+          {Math.abs(growthPct)}%
         </p>
       )}
       <p className="growth-stat-card__caption">
@@ -74,12 +76,14 @@ function GrowthStatCard({ icon, label, metric, formatValue, noun }) {
   );
 }
 
-function AnalyticsStatCard({ icon, iconVariant, label, value, sublabel }) {
+function AnalyticsStatCard({ icon: Icon, iconVariant, label, value, sublabel }) {
   return (
     <div className="analytics-stat-card">
       <div className="analytics-stat-card__top">
         <span className="analytics-stat-card__label">{label}</span>
-        <span className={`analytics-stat-card__icon analytics-stat-card__icon--${iconVariant}`} aria-hidden="true">{icon}</span>
+        <span className={`analytics-stat-card__icon analytics-stat-card__icon--${iconVariant}`} aria-hidden="true">
+          <Icon size={20} />
+        </span>
       </div>
       <div className="analytics-stat-card__value">{value}</div>
       {sublabel && <div className="analytics-stat-card__sublabel">{sublabel}</div>}
@@ -197,21 +201,23 @@ export function AdminAnalyticsPage() {
   return (
     <div className="analytics-page">
       <div className="analytics-page__header">
-        <h2>📊 Business Analytics</h2>
+        <h2>Business Analytics</h2>
         <div className="analytics-page__controls">
           {RANGE_OPTIONS.map((opt) => (
             <Button key={opt.range} size="sm" variant={range === opt.range ? 'primary' : 'secondary'} onClick={() => setRange(opt.range)}>
               {opt.label}
             </Button>
           ))}
-          <Button size="sm" variant="secondary" onClick={() => setRefreshTick((n) => n + 1)}>↻ Refresh</Button>
+          <Button size="sm" variant="secondary" onClick={() => setRefreshTick((n) => n + 1)}>
+            <RefreshCw size={14} aria-hidden="true" /> Refresh
+          </Button>
         </div>
       </div>
 
       <div className="analytics-stat-grid">
         {!isStaff && (
           <AnalyticsStatCard
-            icon="💰"
+            icon={Banknote}
             iconVariant="success"
             label="Combined revenue"
             value={formatCents(summary.combinedRevenueCents)}
@@ -219,7 +225,7 @@ export function AdminAnalyticsPage() {
           />
         )}
         <AnalyticsStatCard
-          icon="📅"
+          icon={CalendarCheck}
           iconVariant="info"
           label="Bookings"
           value={summary.bookingsInWindow}
@@ -227,7 +233,7 @@ export function AdminAnalyticsPage() {
         />
         {!isStaff && (
           <AnalyticsStatCard
-            icon="👥"
+            icon={Users}
             iconVariant="accent"
             label="Total clients"
             value={summary.totalClients}
@@ -236,7 +242,7 @@ export function AdminAnalyticsPage() {
         )}
         {!isStaff && (
           <AnalyticsStatCard
-            icon="✅"
+            icon={CircleCheck}
             iconVariant="success"
             label="Completion rate"
             value={summary.completionRate === null ? '—' : `${summary.completionRate}%`}
@@ -245,7 +251,7 @@ export function AdminAnalyticsPage() {
         )}
         {!isStaff && (
           <AnalyticsStatCard
-            icon="⭐"
+            icon={Award}
             iconVariant="warning"
             label="Loyalty members"
             value={summary.loyaltyMemberCount ?? '—'}
@@ -257,7 +263,7 @@ export function AdminAnalyticsPage() {
       {!isStaff && growth && (
         <div className="analytics-card">
           <div className="analytics-card__header">
-            <h3>📈 Business Growth</h3>
+            <h3>Business Growth</h3>
             <div className="analytics-page__controls">
               {GROWTH_UNITS.map((opt) => (
                 <Button
@@ -280,10 +286,10 @@ export function AdminAnalyticsPage() {
                   that like-for-like period.
                 </p>
                 <div className="growth-stat-grid">
-                  <GrowthStatCard icon="💰" label="Revenue" metric={growth.revenue} formatValue={formatCents} noun={meta.noun} />
-                  <GrowthStatCard icon="📅" label="Bookings" metric={growth.bookings} formatValue={String} noun={meta.noun} />
+                  <GrowthStatCard icon={Banknote} label="Revenue" metric={growth.revenue} formatValue={formatCents} noun={meta.noun} />
+                  <GrowthStatCard icon={CalendarCheck} label="Bookings" metric={growth.bookings} formatValue={String} noun={meta.noun} />
                   <GrowthStatCard
-                    icon="👥"
+                    icon={Users}
                     label="New Customers"
                     metric={growth.newCustomers}
                     formatValue={String}

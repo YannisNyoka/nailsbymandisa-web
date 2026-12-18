@@ -90,10 +90,10 @@
   font-weight: 600;
 }
 .admin-layout__nav-icon {
-  font-size: var(--text-base);
-  line-height: 1;
-  width: 1.2em;
-  text-align: center;
+  opacity: 0.85;
+}
+.admin-layout__nav-link--active .admin-layout__nav-icon {
+  opacity: 1;
 }
 .admin-layout__nav-link:hover {
   background: rgba(255, 255, 255, 0.08);
@@ -126,6 +126,9 @@
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 .admin-layout__nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-ink-muted);
   text-decoration: none;
   font-size: var(--text-sm);
@@ -135,6 +138,10 @@
   color: var(--color-ink-text);
 }
 .admin-layout__nav-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   background: var(--color-danger);
   color: var(--color-text-inverse);
   border: none;

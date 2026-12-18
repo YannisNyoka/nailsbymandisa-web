@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiClient } from '../../lib/apiClient.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button, useToast } from '../../design-system';
+import { CalendarDays, UserRound, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import './AdminSchedulePage.css';
 
 const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -194,19 +195,23 @@ export function AdminSchedulePage() {
       <div className="admin-page__header-row">
         <div className="admin-schedule__mode-toggle">
           <Button size="sm" variant={mode === 'daily' ? 'primary' : 'secondary'} onClick={() => setMode('daily')}>
-            📆 Daily overview
+            <CalendarDays size={14} aria-hidden="true" /> Daily overview
           </Button>
           <Button size="sm" variant={mode === 'weekly' ? 'primary' : 'secondary'} onClick={() => setMode('weekly')}>
-            👤 Per-staff weekly
+            <UserRound size={14} aria-hidden="true" /> Per-staff weekly
           </Button>
         </div>
       </div>
 
       {mode === 'daily' ? (
         <div className="admin-schedule__date-nav">
-          <Button size="sm" variant="secondary" onClick={() => setDate((d) => addDays(d, -1))}>‹ Prev</Button>
+          <Button size="sm" variant="secondary" onClick={() => setDate((d) => addDays(d, -1))}>
+            <ChevronLeft size={14} aria-hidden="true" /> Prev
+          </Button>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          <Button size="sm" variant="secondary" onClick={() => setDate((d) => addDays(d, 1))}>Next ›</Button>
+          <Button size="sm" variant="secondary" onClick={() => setDate((d) => addDays(d, 1))}>
+            Next <ChevronRight size={14} aria-hidden="true" />
+          </Button>
           <Button size="sm" variant="secondary" onClick={() => setDate(toDateString(new Date()))}>Today</Button>
         </div>
       ) : (
@@ -229,16 +234,20 @@ export function AdminSchedulePage() {
 
       {mode === 'weekly' && (
         <div className="admin-schedule__date-nav">
-          <Button size="sm" variant="secondary" onClick={() => setDate((d) => addDays(d, -7))}>‹ Prev Week</Button>
+          <Button size="sm" variant="secondary" onClick={() => setDate((d) => addDays(d, -7))}>
+            <ChevronLeft size={14} aria-hidden="true" /> Prev Week
+          </Button>
           <span className="admin-schedule__week-range">{weekRangeLabel}</span>
-          <Button size="sm" variant="secondary" onClick={() => setDate((d) => addDays(d, 7))}>Next Week ›</Button>
+          <Button size="sm" variant="secondary" onClick={() => setDate((d) => addDays(d, 7))}>
+            Next Week <ChevronRight size={14} aria-hidden="true" />
+          </Button>
           <Button size="sm" variant={isCurrentWeek ? 'primary' : 'secondary'} onClick={() => setDate(toDateString(new Date()))}>
             This Week
           </Button>
           {/* /admin/staff isn't in a staff account's allowed paths — AdminLayout would
               silently bounce them back to /admin with no explanation, a confusing dead
               click. Only admins can actually get anywhere from this button. */}
-          {!isStaff && <Link to="/admin/staff"><Button size="sm" variant="secondary">⚙ Working Hours</Button></Link>}
+          {!isStaff && <Link to="/admin/staff"><Button size="sm" variant="secondary"><Clock size={14} aria-hidden="true" /> Working Hours</Button></Link>}
         </div>
       )}
 

@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Button } from '../design-system';
 import { WhatsAppButton } from './WhatsAppButton.jsx';
@@ -46,7 +47,7 @@ export function Layout() {
           aria-label={navOpen ? 'Close menu' : 'Open menu'}
           onClick={() => setNavOpen((open) => !open)}
         >
-          <span aria-hidden="true">{navOpen ? '✕' : '☰'}</span>
+          {navOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
         </button>
         <nav className={`layout__nav${navOpen ? ' layout__nav--open' : ''}`} aria-label="Main">
           <Link to="/book" className="layout__cta-link">

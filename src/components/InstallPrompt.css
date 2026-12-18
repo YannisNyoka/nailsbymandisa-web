@@ -25,7 +25,8 @@
   background: none;
   border: none;
   cursor: pointer;
-  font-size: var(--text-lg);
+  display: flex;
+  align-items: center;
   color: var(--color-text-muted);
   line-height: 1;
 }

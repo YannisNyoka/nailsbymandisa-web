@@ -4,6 +4,28 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { apiClient } from '../../lib/apiClient.js';
 import { AdminTopBar } from './AdminTopBar.jsx';
 import { RouteLoading } from '../../components/RouteLoading.jsx';
+import {
+  LayoutDashboard,
+  PanelsTopLeft,
+  CalendarCheck,
+  CalendarDays,
+  Paintbrush,
+  UserCog,
+  Users,
+  CalendarOff,
+  CreditCard,
+  TicketPercent,
+  Gift,
+  Images,
+  ShieldCheck,
+  BellRing,
+  Mail,
+  History,
+  KeyRound,
+  ChartColumn,
+  ArrowLeft,
+  LogOut,
+} from 'lucide-react';
 import './AdminLayout.css';
 
 // Per-browser, not per-account — this is purely "have I looked at this page recently",
@@ -29,27 +51,27 @@ function setActivityLastSeen(iso) {
   }
 }
 
-// Flat list (no category grouping) to match the reference dashboard's sidebar — icons are
-// plain emoji so this needs no new icon-library dependency.
+// Flat list (no category grouping) to match the reference dashboard's sidebar. Icons are
+// lucide-react line icons (one consistent, professional set app-wide), not emoji.
 const NAV_ITEMS = [
-  { to: '/admin', label: 'Overview', icon: '🏠', end: true },
-  { to: '/admin/homepage', label: 'Homepage', icon: '🖥️' },
-  { to: '/admin/appointments', label: 'Appointments', icon: '📅' },
-  { to: '/admin/schedule', label: 'Schedule', icon: '🗓️' },
-  { to: '/admin/services', label: 'Services', icon: '💅' },
-  { to: '/admin/staff', label: 'Staff', icon: '🧑‍🎨' },
-  { to: '/admin/clients', label: 'Clients', icon: '👥' },
-  { to: '/admin/availability', label: 'Availability', icon: '⛔' },
-  { to: '/admin/payments', label: 'Payments', icon: '💳' },
-  { to: '/admin/discount-codes', label: 'Discount codes', icon: '🏷️' },
-  { to: '/admin/gift-cards', label: 'Gift cards', icon: '🎁' },
-  { to: '/admin/gallery', label: 'Gallery', icon: '🖼️' },
-  { to: '/admin/gallery-moderation', label: 'Gallery moderation', icon: '🛡️' },
-  { to: '/admin/compose-notification', label: 'Send notification', icon: '🔔' },
-  { to: '/admin/enquiries', label: 'Enquiries', icon: '✉️' },
-  { to: '/admin/activity', label: 'Activity', icon: '📜' },
-  { to: '/admin/users', label: 'Admin users', icon: '🔑' },
-  { to: '/admin/analytics', label: 'Analytics', icon: '📊' },
+  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/admin/homepage', label: 'Homepage', icon: PanelsTopLeft },
+  { to: '/admin/appointments', label: 'Appointments', icon: CalendarCheck },
+  { to: '/admin/schedule', label: 'Schedule', icon: CalendarDays },
+  { to: '/admin/services', label: 'Services', icon: Paintbrush },
+  { to: '/admin/staff', label: 'Staff', icon: UserCog },
+  { to: '/admin/clients', label: 'Clients', icon: Users },
+  { to: '/admin/availability', label: 'Availability', icon: CalendarOff },
+  { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+  { to: '/admin/discount-codes', label: 'Discount codes', icon: TicketPercent },
+  { to: '/admin/gift-cards', label: 'Gift cards', icon: Gift },
+  { to: '/admin/gallery', label: 'Gallery', icon: Images },
+  { to: '/admin/gallery-moderation', label: 'Gallery moderation', icon: ShieldCheck },
+  { to: '/admin/compose-notification', label: 'Send notification', icon: BellRing },
+  { to: '/admin/enquiries', label: 'Enquiries', icon: Mail },
+  { to: '/admin/activity', label: 'Activity', icon: History },
+  { to: '/admin/users', label: 'Admin users', icon: KeyRound },
+  { to: '/admin/analytics', label: 'Analytics', icon: ChartColumn },
 ];
 
 // A linked staff login (role 'staff') only ever sees what concerns them — their own
@@ -63,6 +85,10 @@ export function AdminLayout() {
   const [navOpen, setNavOpen] = useState(false);
   const [unpaidCount, setUnpaidCount] = useState(0);
   const [unseenActivityCount, setUnseenActivityCount] = useState(0);
+  // Unlike Activity's per-browser "seen since" marker, enquiries have a real server-side
+  // isRead flag — so this badge is the same unread count the Enquiries page shows, and
+  // that page pushes fresh counts back up (via outlet context) after Mark read.
+  const [unreadEnquiriesCount, setUnreadEnquiriesCount] = useState(0);
   // The count shown next to the page title in AdminTopBar (e.g. "Appointments 415") —
   // each page sets it via useOutletContext()'s setPageCount, typically from the same
   // `total` its own filtered list fetch already returns, so it tracks the active filters
@@ -121,6 +147,15 @@ export function AdminLayout() {
   }, [location.pathname, isStaff]);
 
   useEffect(() => {
+    if (isStaff) return;
+    apiClient
+      .get('/contact')
+      .then(({ unreadCount }) => setUnreadEnquiriesCount(unreadCount ?? 0))
+      // An admin without the enquiries permission gets a 403 here — no badge, nothing to show.
+      .catch(() => {});
+  }, [location.pathname, isStaff]);
+
+  useEffect(() => {
     setPageCount(null);
   }, [location.pathname]);
 
@@ -143,6 +178,7 @@ export function AdminLayout() {
   const navBadge = (to) => {
     if (to === '/admin/appointments') return unpaidCount;
     if (to === '/admin/activity') return unseenActivityCount;
+    if (to === '/admin/enquiries') return unreadEnquiriesCount;
     return 0;
   };
 
@@ -168,7 +204,7 @@ export function AdminLayout() {
                 onClick={() => setNavOpen(false)}
                 className={({ isActive }) => `admin-layout__nav-link${isActive ? ' admin-layout__nav-link--active' : ''}`}
               >
-                <span className="admin-layout__nav-icon" aria-hidden="true">{item.icon}</span>
+                <item.icon className="admin-layout__nav-icon" size={18} aria-hidden="true" />
                 {item.label}
                 {badge > 0 && <span className="admin-layout__nav-badge">{badge > 99 ? '99+' : badge}</span>}
               </NavLink>
@@ -176,9 +212,11 @@ export function AdminLayout() {
           })}
         </div>
         <div className="admin-layout__nav-footer">
-          <NavLink to="/" className="admin-layout__nav-back">← Back to site</NavLink>
+          <NavLink to="/" className="admin-layout__nav-back">
+            <ArrowLeft size={16} aria-hidden="true" /> Back to site
+          </NavLink>
           <button type="button" className="admin-layout__nav-logout" onClick={logout}>
-            Log out
+            <LogOut size={16} aria-hidden="true" /> Log out
           </button>
         </div>
       </nav>
@@ -197,7 +235,7 @@ export function AdminLayout() {
         />
         <div className="admin-layout__page">
           <Suspense fallback={<RouteLoading />}>
-            <Outlet context={{ setPageCount }} />
+            <Outlet context={{ setPageCount, setUnreadEnquiriesCount }} />
           </Suspense>
         </div>
       </div>

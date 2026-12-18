@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiClient } from '../lib/apiClient.js';
+import { Bell, Check, X, MessageSquare, Megaphone, CalendarPlus, ArrowRight, TriangleAlert, CircleAlert } from 'lucide-react';
 import './NotificationBell.css';
 
 const PREVIEW_LIMIT = 5;
 
 const DATE_FORMATTER = new Intl.DateTimeFormat('en-ZA', { day: 'numeric', month: 'short' });
 
-// Colored icon per notification type, matching the reference dropdown's per-item status
-// glyph — a quick visual read of "good news vs. bad news vs. just an update" before
-// reading the title.
+// Colored line icon per notification type — a quick visual read of "good news vs. bad
+// news vs. just an update" before reading the title.
 const TYPE_ICON = {
-  booking_confirmed: { glyph: '✓', variant: 'success' },
-  booking_cancelled: { glyph: '✕', variant: 'danger' },
-  payment_failed: { glyph: '✕', variant: 'danger' },
-  admin_message: { glyph: '💬', variant: 'accent' },
-  broadcast: { glyph: '📢', variant: 'accent' },
-  new_booking: { glyph: '📅', variant: 'accent' },
+  booking_confirmed: { Icon: Check, variant: 'success' },
+  booking_cancelled: { Icon: X, variant: 'danger' },
+  payment_failed: { Icon: CircleAlert, variant: 'danger' },
+  admin_message: { Icon: MessageSquare, variant: 'accent' },
+  broadcast: { Icon: Megaphone, variant: 'accent' },
+  new_booking: { Icon: CalendarPlus, variant: 'accent' },
 };
 
 // Only ever rendered inside Layout.jsx's `isAuthenticated` branch — a signed-out visitor
@@ -97,10 +97,7 @@ export function NotificationBell() {
   return (
     <details className="notification-bell" ref={detailsRef} onToggle={(e) => e.target.open && load()}>
       <summary className="notification-bell__trigger" aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
+        <Bell aria-hidden="true" />
         {unreadCount > 0 && <span className="notification-bell__badge">{unreadCount > 9 ? '9+' : unreadCount}</span>}
       </summary>
       <div className="notification-bell__panel">
@@ -113,13 +110,13 @@ export function NotificationBell() {
               </button>
             )}
             <button type="button" className="notification-bell__close" aria-label="Close notifications" onClick={close}>
-              ✕
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
         </div>
         {loadError ? (
           <div className="notification-bell__empty">
-            <span className="notification-bell__empty-icon" aria-hidden="true">⚠️</span>
+            <TriangleAlert className="notification-bell__empty-icon" size={28} aria-hidden="true" />
             <p>Could not load notifications</p>
             <button type="button" className="notification-bell__clear-all" onClick={load}>
               Try again
@@ -127,7 +124,7 @@ export function NotificationBell() {
           </div>
         ) : !data || data.notifications.length === 0 ? (
           <div className="notification-bell__empty">
-            <span className="notification-bell__empty-icon" aria-hidden="true">🔔</span>
+            <Bell className="notification-bell__empty-icon" size={28} aria-hidden="true" />
             <p>No notifications yet</p>
             <p className="notification-bell__empty-hint">We&rsquo;ll let you know when something happens</p>
           </div>
@@ -135,11 +132,11 @@ export function NotificationBell() {
           <>
             <ul className="notification-bell__list">
               {data.notifications.slice(0, PREVIEW_LIMIT).map((n) => {
-                const icon = TYPE_ICON[n.type] || TYPE_ICON.admin_message;
+                const { Icon, variant } = TYPE_ICON[n.type] || TYPE_ICON.admin_message;
                 return (
                   <li key={n._id} className={`notification-bell__item${n.isRead ? '' : ' notification-bell__item--unread'}`}>
-                    <span className={`notification-bell__item-icon notification-bell__item-icon--${icon.variant}`} aria-hidden="true">
-                      {icon.glyph}
+                    <span className={`notification-bell__item-icon notification-bell__item-icon--${variant}`} aria-hidden="true">
+                      <Icon size={15} />
                     </span>
                     <button type="button" className="notification-bell__item-main" onClick={() => handleOpen(n)}>
                       <span className="notification-bell__item-title">{n.title}</span>
@@ -149,7 +146,7 @@ export function NotificationBell() {
                     <span className="notification-bell__item-actions">
                       {n.link && (
                         <button type="button" className="notification-bell__item-open" aria-label="Open" onClick={() => handleOpen(n)}>
-                          →
+                          <ArrowRight size={14} aria-hidden="true" />
                         </button>
                       )}
                       <button
@@ -159,7 +156,7 @@ export function NotificationBell() {
                         disabled={pendingId === n._id}
                         onClick={(e) => handleDismiss(e, n._id)}
                       >
-                        ✕
+                        <X size={14} aria-hidden="true" />
                       </button>
                     </span>
                   </li>

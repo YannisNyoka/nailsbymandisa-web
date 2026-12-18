@@ -3,6 +3,18 @@ import { Link } from 'react-router-dom';
 import { apiClient } from '../../lib/apiClient.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button, SimpleLineChart, SimpleBarChart, useToast } from '../../design-system';
+import {
+  CalendarCheck,
+  CalendarClock,
+  Banknote,
+  TrendingUp,
+  ChartColumn,
+  CalendarX2,
+  UserX,
+  CreditCard,
+  Plus,
+  CalendarOff,
+} from 'lucide-react';
 import { UnpaidAppointmentsBanner } from './UnpaidAppointmentsBanner.jsx';
 import './AdminPages.css';
 
@@ -26,10 +38,14 @@ const BOOKINGS_SERIES = [
   { key: 'completed', label: 'Completed', color: 'var(--color-success)' },
 ];
 
-function StatCard({ icon, label, value, variant, to }) {
+// `icon` is a lucide-react component, rendered inside a small tinted tile (colour per
+// variant in AdminPages.css).
+function StatCard({ icon: Icon, label, value, variant, to }) {
   const content = (
     <>
-      <span className="stat-card__icon" aria-hidden="true">{icon}</span>
+      <span className="stat-card__icon" aria-hidden="true">
+        <Icon size={22} />
+      </span>
       <div className="stat-card__body">
         <div className="stat-card__label">{label}</div>
         <div className="stat-card__value">{value}</div>
@@ -91,18 +107,18 @@ export function AdminOverviewPage() {
   return (
     <div>
       <div className="admin-page__header-row" style={{ justifyContent: 'flex-end', marginBottom: 'var(--space-4)' }}>
-        <Link to="/admin/analytics"><Button variant="secondary">📊 View full business analytics</Button></Link>
+        <Link to="/admin/analytics"><Button variant="secondary"><ChartColumn size={16} aria-hidden="true" /> View full business analytics</Button></Link>
       </div>
 
       <div className="stat-grid">
-        <StatCard icon="📅" label="Bookings today" value={stats.appointmentsToday} variant="accent" />
-        <StatCard icon="⏰" label="Upcoming" value={stats.upcomingConfirmed} variant="accent-muted" />
-        {!isStaff && <StatCard icon="💰" label="Revenue today" value={formatCents(stats.revenueTodayCents)} variant="ink" />}
-        {!isStaff && <StatCard icon="📈" label="Revenue (week)" value={formatCents(stats.revenueWeekCents)} variant="ink" />}
-        {!isStaff && <StatCard icon="📊" label="Revenue (month)" value={formatCents(stats.revenueMonthCents)} variant="ink" />}
-        <StatCard icon="✕" label="Cancellations" value={stats.cancellationsCount} variant="danger" />
-        <StatCard icon="🚫" label="No-shows" value={stats.noShowsCount} variant="warning" />
-        <StatCard icon="💳" label="Unpaid bookings" value={stats.unpaidBookings} to="/admin/appointments?status=pending_payment" />
+        <StatCard icon={CalendarCheck} label="Bookings today" value={stats.appointmentsToday} variant="accent" />
+        <StatCard icon={CalendarClock} label="Upcoming" value={stats.upcomingConfirmed} variant="accent-muted" />
+        {!isStaff && <StatCard icon={Banknote} label="Revenue today" value={formatCents(stats.revenueTodayCents)} variant="ink" />}
+        {!isStaff && <StatCard icon={TrendingUp} label="Revenue (week)" value={formatCents(stats.revenueWeekCents)} variant="ink" />}
+        {!isStaff && <StatCard icon={ChartColumn} label="Revenue (month)" value={formatCents(stats.revenueMonthCents)} variant="ink" />}
+        <StatCard icon={CalendarX2} label="Cancellations" value={stats.cancellationsCount} variant="danger" />
+        <StatCard icon={UserX} label="No-shows" value={stats.noShowsCount} variant="warning" />
+        <StatCard icon={CreditCard} label="Unpaid bookings" value={stats.unpaidBookings} to="/admin/appointments?status=pending_payment" />
       </div>
 
       {!isStaff && <UnpaidAppointmentsBanner onChange={loadStats} />}
@@ -148,9 +164,9 @@ export function AdminOverviewPage() {
         <div className="admin-chart-card">
           <h2 style={{ marginBottom: 'var(--space-4)' }}>Quick actions</h2>
           <div className="admin-quick-actions">
-            <Link to="/book"><Button>+ New booking</Button></Link>
-            <Link to="/admin/services"><Button variant="secondary">+ Add service</Button></Link>
-            <Link to="/admin/availability"><Button variant="secondary">⛔ Block time</Button></Link>
+            <Link to="/book"><Button><Plus size={16} aria-hidden="true" /> New booking</Button></Link>
+            <Link to="/admin/services"><Button variant="secondary"><Plus size={16} aria-hidden="true" /> Add service</Button></Link>
+            <Link to="/admin/availability"><Button variant="secondary"><CalendarOff size={16} aria-hidden="true" /> Block time</Button></Link>
           </div>
         </div>
       )}

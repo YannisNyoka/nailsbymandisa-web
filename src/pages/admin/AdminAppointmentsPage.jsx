@@ -6,6 +6,7 @@ import { apiClient } from '../../lib/apiClient.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Badge, Button, ConfirmDialog, FormField, Modal, Pagination, Table, useToast } from '../../design-system';
 import { UnpaidAppointmentsBanner } from './UnpaidAppointmentsBanner.jsx';
+import { Pencil, Check, X, Trash2, Download } from 'lucide-react';
 import './AdminPages.css';
 
 const STATUS_VARIANT = {
@@ -194,7 +195,7 @@ export function AdminAppointmentsPage() {
               aria-label="Edit appointment"
               onClick={() => setEditTarget(a)}
             >
-              ✎
+              <Pencil size={15} aria-hidden="true" />
             </Button>
             {a.status === 'confirmed' && (
               <Button
@@ -204,7 +205,7 @@ export function AdminAppointmentsPage() {
                 aria-label="Mark appointment completed"
                 onClick={() => setCompleteTarget(a)}
               >
-                ✓
+                <Check size={15} aria-hidden="true" />
               </Button>
             )}
             <Button
@@ -214,7 +215,7 @@ export function AdminAppointmentsPage() {
               aria-label="Cancel appointment"
               onClick={() => setCancelTarget(a)}
             >
-              ✕
+              <X size={15} aria-hidden="true" />
             </Button>
             {a.status === 'pending_payment' && (
               <Button
@@ -224,7 +225,7 @@ export function AdminAppointmentsPage() {
                 aria-label="Delete unpaid appointment"
                 onClick={() => setDeleteTarget(a)}
               >
-                🗑
+                <Trash2 size={15} aria-hidden="true" />
               </Button>
             )}
           </div>
@@ -245,8 +246,8 @@ export function AdminAppointmentsPage() {
         />
       )}
       <div className="admin-page__header-row">
-        <Button variant="secondary" size="sm" onClick={exportCsv}>⬇ CSV</Button>
-        <Button variant="secondary" size="sm" onClick={exportPdf}>⬇ PDF</Button>
+        <Button variant="secondary" size="sm" onClick={exportCsv}><Download size={14} aria-hidden="true" /> CSV</Button>
+        <Button variant="secondary" size="sm" onClick={exportPdf}><Download size={14} aria-hidden="true" /> PDF</Button>
       </div>
       <div className="admin-page__filters">
         <FormField label="Date">

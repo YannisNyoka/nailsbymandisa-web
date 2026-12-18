@@ -55,16 +55,15 @@
   flex-shrink: 0;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--text-lg);
 }
-.analytics-stat-card__icon--success { background: var(--color-success-bg); }
-.analytics-stat-card__icon--info { background: var(--color-info-bg); }
-.analytics-stat-card__icon--accent { background: var(--color-accent-muted); }
-.analytics-stat-card__icon--warning { background: var(--color-warning-bg); }
+.analytics-stat-card__icon--success { background: var(--color-success-bg); color: var(--color-success); }
+.analytics-stat-card__icon--info { background: var(--color-info-bg); color: var(--color-info); }
+.analytics-stat-card__icon--accent { background: var(--color-accent-muted); color: var(--color-accent-hover); }
+.analytics-stat-card__icon--warning { background: var(--color-warning-bg); color: var(--color-warning); }
 
 .analytics-stat-card__value {
   font-family: var(--font-display);
@@ -153,9 +152,7 @@
   overflow-wrap: anywhere;
 }
 .growth-stat-card__icon {
-  font-size: var(--text-lg);
-  line-height: 1;
-  flex-shrink: 0;
+  color: var(--color-accent);
 }
 .growth-stat-card__value {
   margin-top: var(--space-2);
@@ -173,6 +170,9 @@
   }
 }
 .growth-stat-card__growth {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   margin: var(--space-1) 0 0;
   font-weight: 700;
   font-size: var(--text-sm);

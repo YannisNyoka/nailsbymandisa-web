@@ -123,6 +123,9 @@
 }
 
 .payment-receipt__paid {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   color: #7fd99a;
   font-weight: 600;
 }
@@ -153,7 +156,9 @@
   z-index: 50;
 }
 .payment-receipt__calendar-menu button {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   width: 100%;
   padding: var(--space-3) var(--space-4);
   background: none;
