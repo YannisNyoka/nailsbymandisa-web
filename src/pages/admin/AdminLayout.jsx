@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { apiClient } from '../../lib/apiClient.js';
@@ -78,6 +78,9 @@ const NAV_ITEMS = [
 // appointments, schedule and overview — never the full salon-wide admin surface. This is
 // a UX convenience (hide the nav, redirect away from other pages); the real boundary is
 // server-side scoping in every admin route (see requirePermissionOrStaffSelf).
+// How stale the sidebar badges may get while clicking between admin pages.
+const BADGE_REFRESH_MS = 60_000;
+
 const STAFF_ALLOWED_PATHS = ['/admin', '/admin/appointments', '/admin/schedule'];
 const STAFF_NAV_ITEMS = NAV_ITEMS.filter((item) => STAFF_ALLOWED_PATHS.includes(item.to));
 
@@ -103,57 +106,68 @@ export function AdminLayout() {
     item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
   );
 
-  // Re-checked on every navigation within /admin (not just once on mount) so neither
-  // badge goes stale after an action elsewhere — deleting an unpaid appointment, or a new
-  // activity log entry landing — without needing a shared store just for two sidebar
-  // counts. Admin-only (both figures come from admin-scoped endpoints staff can't call
-  // for Activity, and the Appointments one is kept consistent with the rest of the unpaid
-  // feature, which is admin-only throughout). Both hooks run unconditionally (the isStaff
-  // check is inside each effect, not a guard around the useEffect call itself) — the
-  // staff redirect below is a `return` from the component, which would otherwise change
-  // how many hooks run between renders and violate the Rules of Hooks.
-  useEffect(() => {
+  // The three sidebar badges (unpaid appointments, unseen activity, unread enquiries).
+  // These used to be re-fetched — three API calls — on every single sidebar click. Now
+  // they're fetched together, at most once per BADGE_REFRESH_MS while clicking around,
+  // and again whenever the tab comes back into view after that long. Pages whose actions
+  // change a count force an immediate refresh via the outlet context's refreshBadges
+  // (e.g. cancelling or deleting an unpaid appointment); the Enquiries page pushes its own
+  // fresh unread count straight in. Admin-only (all three come from admin-scoped
+  // endpoints). Hooks run unconditionally (the isStaff check is inside), since the staff
+  // redirect below is an early return and the Rules of Hooks forbid varying hook counts.
+  const lastBadgeFetchRef = useRef(0);
+  const refreshBadges = useCallback(() => {
     if (isStaff) return;
+    lastBadgeFetchRef.current = Date.now();
     apiClient
       .get('/appointments?status=pending_payment&pageSize=1')
       .then(({ total }) => setUnpaidCount(total))
       .catch(() => {});
-  }, [location.pathname, isStaff]);
-
-  useEffect(() => {
-    if (isStaff) return;
-    // Visiting the Activity page itself clears its own badge instead of counting it.
-    if (location.pathname.startsWith('/admin/activity')) {
-      setActivityLastSeen(new Date().toISOString());
-      setUnseenActivityCount(0);
-      return;
+    if (!window.location.pathname.startsWith('/admin/activity')) {
+      apiClient
+        .get('/admin/activity?page=1&pageSize=30')
+        .then(({ entries }) => {
+          const lastSeen = getActivityLastSeen();
+          // First time ever (no stored marker) — start counting from now rather than
+          // surprising a brand-new admin with a big "unseen" number for history that
+          // predates them ever looking at this page at all.
+          if (!lastSeen) {
+            setActivityLastSeen(new Date().toISOString());
+            setUnseenActivityCount(0);
+            return;
+          }
+          const lastSeenTime = new Date(lastSeen).getTime();
+          setUnseenActivityCount(entries.filter((e) => new Date(e.createdAt).getTime() > lastSeenTime).length);
+        })
+        .catch(() => {});
     }
-    apiClient
-      .get('/admin/activity?page=1&pageSize=30')
-      .then(({ entries }) => {
-        const lastSeen = getActivityLastSeen();
-        // First time ever (no stored marker) — start counting from now rather than
-        // surprising a brand-new admin with a big "unseen" number for history that
-        // predates them ever looking at this page at all.
-        if (!lastSeen) {
-          setActivityLastSeen(new Date().toISOString());
-          setUnseenActivityCount(0);
-          return;
-        }
-        const lastSeenTime = new Date(lastSeen).getTime();
-        setUnseenActivityCount(entries.filter((e) => new Date(e.createdAt).getTime() > lastSeenTime).length);
-      })
-      .catch(() => {});
-  }, [location.pathname, isStaff]);
-
-  useEffect(() => {
-    if (isStaff) return;
     apiClient
       .get('/contact')
       .then(({ unreadCount }) => setUnreadEnquiriesCount(unreadCount ?? 0))
       // An admin without the enquiries permission gets a 403 here — no badge, nothing to show.
       .catch(() => {});
-  }, [location.pathname, isStaff]);
+  }, [isStaff]);
+
+  useEffect(() => {
+    if (isStaff) return;
+    // Visiting the Activity page itself clears its own badge instead of counting it —
+    // immediately, no request needed.
+    if (location.pathname.startsWith('/admin/activity')) {
+      setActivityLastSeen(new Date().toISOString());
+      setUnseenActivityCount(0);
+    }
+    if (Date.now() - lastBadgeFetchRef.current >= BADGE_REFRESH_MS) refreshBadges();
+  }, [location.pathname, isStaff, refreshBadges]);
+
+  useEffect(() => {
+    function onVisible() {
+      if (document.visibilityState === 'visible' && Date.now() - lastBadgeFetchRef.current >= BADGE_REFRESH_MS) {
+        refreshBadges();
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [refreshBadges]);
 
   useEffect(() => {
     setPageCount(null);
@@ -235,7 +249,7 @@ export function AdminLayout() {
         />
         <div className="admin-layout__page">
           <Suspense fallback={<RouteLoading />}>
-            <Outlet context={{ setPageCount, setUnreadEnquiriesCount }} />
+            <Outlet context={{ setPageCount, setUnreadEnquiriesCount, refreshBadges }} />
           </Suspense>
         </div>
       </div>

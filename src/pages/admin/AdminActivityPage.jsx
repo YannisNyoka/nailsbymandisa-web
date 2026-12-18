@@ -20,6 +20,9 @@ export function AdminActivityPage() {
 
   return (
     <div>
+      <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--color-text-muted)' }}>
+        Activity is kept for 30 days. Older entries are removed automatically.
+      </p>
       <ul className="activity-feed">
         {data.entries.length === 0 && <li>No activity yet.</li>}
         {data.entries.map((entry) => (

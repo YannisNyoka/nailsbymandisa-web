@@ -26,7 +26,7 @@ export function AdminAppointmentsPage() {
   const { user } = useAuth();
   const isStaff = user?.role === 'staff';
   const { showToast } = useToast();
-  const { setPageCount } = useOutletContext();
+  const { setPageCount, refreshBadges } = useOutletContext();
   const [searchParams] = useSearchParams();
   const [data, setData] = useState(null);
   const [services, setServices] = useState([]);
@@ -93,6 +93,7 @@ export function AdminAppointmentsPage() {
       showToast('Appointment cancelled.', { variant: 'success' });
       await load();
       setBannerKey((k) => k + 1);
+      refreshBadges?.();
     } catch (err) {
       showToast(err.message || 'Could not cancel this appointment.', { variant: 'error' });
       throw err;
@@ -116,6 +117,7 @@ export function AdminAppointmentsPage() {
       showToast('Unpaid appointment deleted.', { variant: 'success' });
       await load();
       setBannerKey((k) => k + 1);
+      refreshBadges?.();
     } catch (err) {
       showToast(err.message || 'Could not delete this appointment.', { variant: 'error' });
       throw err;
@@ -328,6 +330,7 @@ export function AdminAppointmentsPage() {
             setEditTarget(null);
             await load();
             setBannerKey((k) => k + 1);
+            refreshBadges?.();
           }}
         />
       )}

@@ -17,7 +17,46 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
 
 let accessToken = null;
 export function setAccessToken(token) {
+  // Signing in/out changes what these endpoints return (an admin also sees inactive
+  // services/staff), so cached reference data never crosses an auth change.
+  if (token !== accessToken) clearApiCache();
   accessToken = token;
+}
+
+// Session cache for rarely-changing reference data that many pages load on their own
+// (salon settings, the services list, the staff list). Each used to be re-downloaded on
+// every page that needs it — with the API overseas, a ~0.7s round trip each time.
+//  - Only these exact paths, only GET, only when no extra request options are passed.
+//  - Simultaneous requests share one in-flight fetch (e.g. the home page and the WhatsApp
+//    button both asking for settings on load).
+//  - Any write (POST/PATCH/PUT/DELETE) under the same path clears it, so an admin's edit
+//    shows up straight away; it also expires after CACHE_TTL_MS as a backstop.
+//  - Failed requests are never cached. Callers get their own copy of the data.
+const CACHEABLE_PATHS = new Set(['/settings', '/services', '/staff']);
+const CACHE_TTL_MS = 5 * 60_000;
+const responseCache = new Map(); // path -> { promise, expiresAt }
+
+export function clearApiCache() {
+  responseCache.clear();
+}
+
+function invalidateCacheFor(path) {
+  const root = `/${path.split('?')[0].split('/')[1] || ''}`;
+  responseCache.delete(root);
+}
+
+function cachedGet(path, opts) {
+  if (!CACHEABLE_PATHS.has(path) || (opts && Object.keys(opts).length > 0)) {
+    return request(path, { ...opts, method: 'GET' });
+  }
+  const hit = responseCache.get(path);
+  if (hit && hit.expiresAt > Date.now()) return hit.promise.then((data) => structuredClone(data));
+  const promise = request(path, { method: 'GET' });
+  responseCache.set(path, { promise, expiresAt: Date.now() + CACHE_TTL_MS });
+  promise.catch(() => {
+    if (responseCache.get(path)?.promise === promise) responseCache.delete(path);
+  });
+  return promise.then((data) => structuredClone(data));
 }
 
 // The refresh token used to live in an httpOnly cookie, until a real repro showed mobile
@@ -107,10 +146,15 @@ async function request(path, { method = 'GET', body, headers = {}, skipUnauthori
   return payload;
 }
 
+// Writes clear the matching cached GET whether they succeed or fail (a failed write may
+// still have partly applied) — `finally`, so the error still reaches the caller.
+const write = (method) => (path, body, opts) =>
+  request(path, { ...opts, method, body }).finally(() => invalidateCacheFor(path));
+
 export const apiClient = {
-  get: (path, opts) => request(path, { ...opts, method: 'GET' }),
-  post: (path, body, opts) => request(path, { ...opts, method: 'POST', body }),
-  patch: (path, body, opts) => request(path, { ...opts, method: 'PATCH', body }),
-  put: (path, body, opts) => request(path, { ...opts, method: 'PUT', body }),
-  delete: (path, opts) => request(path, { ...opts, method: 'DELETE' }),
+  get: (path, opts) => cachedGet(path, opts),
+  post: write('POST'),
+  patch: write('PATCH'),
+  put: write('PUT'),
+  delete: (path, opts) => request(path, { ...opts, method: 'DELETE' }).finally(() => invalidateCacheFor(path)),
 };

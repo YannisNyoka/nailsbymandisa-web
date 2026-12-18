@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { apiClient } from '../../lib/apiClient.js';
 import { Button, ConfirmDialog, useToast } from '../../design-system';
 import { TriangleAlert, Trash2 } from 'lucide-react';
@@ -23,6 +24,8 @@ function timeAgo(dateString) {
 // (e.g. the main appointments table, or the Overview stat cards) after an action here
 // changes something it's also showing.
 export function UnpaidAppointmentsBanner({ onChange }) {
+  // Keeps the sidebar's unpaid badge in step after a cancel/delete here.
+  const { refreshBadges } = useOutletContext() ?? {};
   const { showToast } = useToast();
   const [data, setData] = useState(null);
   const [servicesById, setServicesById] = useState({});
@@ -54,6 +57,7 @@ export function UnpaidAppointmentsBanner({ onChange }) {
       showToast('Appointment cancelled.', { variant: 'success' });
       await load();
       await onChange?.();
+      refreshBadges?.();
     } catch (err) {
       showToast(err.message || 'Could not cancel this appointment.', { variant: 'error' });
       throw err;
@@ -66,6 +70,7 @@ export function UnpaidAppointmentsBanner({ onChange }) {
       showToast('Unpaid appointment deleted.', { variant: 'success' });
       await load();
       await onChange?.();
+      refreshBadges?.();
     } catch (err) {
       showToast(err.message || 'Could not delete this appointment.', { variant: 'error' });
       throw err;
